@@ -1,0 +1,107 @@
+{
+  "name": "02-daily-news",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "9380cef3-84db-402f-9cbe-dc86a9797633",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        16
+      ],
+      "notesInFlow": true,
+      "notes": "Runs every day at 08:00"
+    },
+    {
+      "parameters": {
+        "url": "https://api.spaceflightnewsapi.net/v4/articles/?limit=5",
+        "options": {}
+      },
+      "id": "be219712-d42c-4c02-877b-e00ce895f78e",
+      "name": "Fetch News",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        16
+      ],
+      "notesInFlow": true,
+      "notes": "Get the 5 latest articles (no API key)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1f3c2d4-1b2a-4c3d-9e8f-0a1b2c3d4e04",
+              "name": "message",
+              "value": "={{ $json.results.map((item, i) => `${i + 1}. ${item.title}`).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1d32549-08a5-4dd6-8080-bba7c582624a",
+      "name": "Build Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        16
+      ],
+      "notesInFlow": true,
+      "notes": "Join all titles into one message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch News": {
+      "main": [
+        [
+          {
+            "node": "Build Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "1b10dba7-f823-411d-ae70-37f096955d85",
+  "meta": {
+    "instanceId": "d0475a8199a1e1f9537be6dd8d9d66c51c069fe87e7c031b07658f6692d6257f"
+  },
+  "nodeGroups": [],
+  "id": "KDcpGMxC39bcCFdU",
+  "tags": []
+}
